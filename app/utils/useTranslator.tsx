@@ -48,9 +48,11 @@ export const useTranslator = () => {
       });
 
       const languageDetection = await detector.detect(text);
-      const detectedLanguage = languageDetection[0].detectedLanguage;
+      const { detectedLanguage, confidence } = languageDetection[0];
 
-      console.log({ detectedLanguage });
+      console.log(
+        `Detected language ${detectedLanguage} with a confidence of ${confidence}`
+      );
 
       return detectedLanguage;
     } catch (error) {

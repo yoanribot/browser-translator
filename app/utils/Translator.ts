@@ -1,7 +1,7 @@
 enum Status {
-  AVAILABLE = "AVAILABLE",
-  UNAVAILABLE = "UNAVAILABLE",
-  DOWNLOADABLE = "DOWNLOADABLE",
+  AVAILABLE = "available",
+  UNAVAILABLE = "unavailable",
+  DOWNLOADABLE = "downloadable",
 }
 
 export class Translator {
@@ -25,6 +25,10 @@ export class Translator {
 
       if (translatorAvailabilityStatus === Status.UNAVAILABLE) {
         return `Translation from ${from} to ${to} not available`;
+      }
+
+      if (from === to) {
+        return text;
       }
 
       const translatorKey = `${from}-${to}`;
