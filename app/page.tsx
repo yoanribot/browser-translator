@@ -1,65 +1,109 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
+import { useTranslator } from "./utils/useTranslator";
+import { useDebounce } from "./utils/useDebounce";
+
+const supportedLanguages = [
+  { code: "en", name: "English" },
+  { code: "fr", name: "Français" },
+  { code: "es", name: "Español" },
+] as const;
 
 export default function Home() {
+  const [origin, setOrigin] = useState("en");
+  const [target, setTarget] = useState("fr");
+  const [textSource, setTextSource] = useState("");
+  const [textTarget, setTextTarget] = useState("");
+
+  const { translate, checkAPISupport } = useTranslator();
+
+  const handleSwap = () => {
+    setOrigin(target);
+    setTarget(origin);
+  };
+
+  useEffect(() => {
+    if (!checkAPISupport()) {
+      console.warn("❌ Translation APIs are not supported in this browser.");
+    } else {
+      console.log("✅ Translation APIs are supported.");
+    }
+  }, [checkAPISupport]);
+
+  const translateDebounced = useDebounce(async () => {
+    const translatedText = await translate(textSource, origin, target);
+    setTextTarget(translatedText);
+  }, 1000);
+
+  useEffect(() => {
+    if (textSource.trim().length > 0) {
+      translateDebounced();
+    }
+  }, [textSource, origin, target]);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main>
+      <section className="p-4 max-w-3xl mx-auto">
+        <div className="flex justify-between gap-2">
+          <select
+            value={origin}
+            onChange={(e) => setOrigin(e.target.value)}
+            className="rounded-lg border border-gray-300 flex-1 p-2  focus:border-sky-500 focus:outline focus:outline-sky-500"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            {supportedLanguages.map((lang) => (
+              <option key={lang.code} value={lang.code} className="text-black">
+                {lang.name}
+              </option>
+            ))}
+          </select>
+
+          <button onClick={handleSwap} className="material-symbols-outlined">
+            swap_horiz
+          </button>
+
+          <select
+            value={target}
+            onChange={(e) => setTarget(e.target.value)}
+            className="rounded-lg border border-gray-300 flex-1  p-2  focus:border-sky-500 focus:outline focus:outline-sky-500"
           >
-            Documentation
-          </a>
+            {supportedLanguages.map((lang) => (
+              <option key={lang.code} value={lang.code} className="text-black">
+                {lang.name}
+              </option>
+            ))}
+          </select>
         </div>
-      </main>
-    </div>
+        <div className="mt-4 flex gap-8 justify-between h-60">
+          <div className="flex flex-col gap-4 flex-1">
+            <textarea
+              placeholder="Introduce un texto"
+              maxLength={5000}
+              value={textSource}
+              onChange={(e) => setTextSource(e.target.value)}
+              className="h-full border border-gray-300 p-4 focus:border-sky-500 focus:outline focus:outline-sky-500 rounded-lg
+"
+            ></textarea>
+            <div>
+              <button className="button material-symbols-outlined hover:pointer-cursor">
+                delete
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-4 flex-1">
+            <output className="output h-full border border-gray-300 p-4 focus:border-sky-500 focus:outline focus:outline-sky-500 rounded-lg">
+              {textTarget}
+            </output>
+
+            <div>
+              <button className="button material-symbols-outlined hover:pointer-cursor">
+                copy_all
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }
