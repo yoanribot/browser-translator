@@ -5,18 +5,19 @@ import { useTranslator } from "./utils/useTranslator";
 import { useDebounce } from "./utils/useDebounce";
 
 const supportedLanguages = [
+  { code: "auto", name: "Detect Language" },
   { code: "en", name: "English" },
   { code: "fr", name: "Français" },
   { code: "es", name: "Español" },
 ] as const;
 
 export default function Home() {
-  const [origin, setOrigin] = useState("en");
+  const [origin, setOrigin] = useState("auto");
   const [target, setTarget] = useState("fr");
   const [textSource, setTextSource] = useState("");
   const [textTarget, setTextTarget] = useState("");
 
-  const { translate, checkAPISupport } = useTranslator();
+  const { translate, checkAPISupport, detectLanguage } = useTranslator();
 
   const handleSwap = () => {
     setOrigin(target);
@@ -38,7 +39,15 @@ export default function Home() {
 
   useEffect(() => {
     if (textSource.trim().length > 0) {
-      translateDebounced();
+      if (origin === "auto") {
+        detectLanguage(textSource).then((detectedLang) => {
+          if (supportedLanguages.some((lang) => lang.code === detectedLang)) {
+            setOrigin(detectedLang);
+          }
+        });
+      } else {
+        translateDebounced();
+      }
     }
   }, [textSource, origin, target]);
 

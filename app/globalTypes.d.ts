@@ -2,6 +2,11 @@ export declare global {
   interface Window {
     LanguageDetector: {
       getAvailableLanguages(): Promise<string[]>;
+      create: ({
+        expectedInputLanguages,
+      }: {
+        expectedInputLanguages: string[];
+      }) => Promise<Window.LanguageDetector>;
     };
     Translator: {
       availability({

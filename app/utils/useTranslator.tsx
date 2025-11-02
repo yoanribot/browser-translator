@@ -3,6 +3,12 @@
 import { useCallback } from "react";
 import { Translator } from "./Translator";
 
+const supportedLanguages = [
+  { code: "en", name: "English" },
+  { code: "fr", name: "Français" },
+  { code: "es", name: "Español" },
+] as const;
+
 export const useTranslator = () => {
   const translator = new Translator();
 
@@ -29,8 +35,33 @@ export const useTranslator = () => {
     return hasNativeTranslationAPI && hasNativeDetectorApi;
   }, []);
 
+  const detectLanguage = useCallback(async (text: string): Promise<string> => {
+    try {
+      if (text.trim().length === 0) {
+        return "unknown";
+      }
+
+      const detector = await window.LanguageDetector.create({
+        expectedInputLanguages: [
+          ...supportedLanguages.map((lang) => lang.code),
+        ],
+      });
+
+      const languageDetection = await detector.detect(text);
+      const detectedLanguage = languageDetection[0].detectedLanguage;
+
+      console.log({ detectedLanguage });
+
+      return detectedLanguage;
+    } catch (error) {
+      console.error("Language detection error:", error);
+      return "unknown";
+    }
+  }, []);
+
   return {
     checkAPISupport,
     translate,
+    detectLanguage,
   };
 };
